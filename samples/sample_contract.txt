@@ -1,0 +1,88 @@
+
+SERVICE PROVIDER AGREEMENT
+
+This Service Provider Agreement is entered into between BrightPath Solutions Ltd. ("the Company") and the customer ("the Client"). The agreement describes the terms governing the Company's provision of its digital services.
+
+1. SERVICES PROVIDED
+
+The Company agrees to provide the Client with access to its online project management platform, including task management, file sharing, reporting tools, and team collaboration features. The specific services available depend on the subscription plan selected by the Client.
+
+2. SUBSCRIPTION PERIOD
+
+The initial subscription period is twelve (12) months, beginning on the activation date. The Client may select an annual or monthly payment arrangement where available.
+
+3. AUTOMATIC RENEWAL
+
+The subscription automatically renews for additional twelve-month periods unless either party provides written notice of non-renewal at least thirty (30) calendar days before the end of the current subscription period.
+
+4. SUBSCRIPTION FEES
+
+The Client agrees to pay the subscription fees specified in the selected plan. All fees are payable in the currency displayed during registration. The Company reserves the right to introduce additional charges for optional services requested by the Client.
+
+5. PAYMENT DEADLINES
+
+Invoices must be paid within fifteen (15) calendar days from their issue date. The Client is responsible for ensuring that payment information remains accurate and up to date.
+
+6. LATE PAYMENTS
+
+If an invoice remains unpaid after its due date, the Company may temporarily suspend access to the platform after providing written notification to the Client. Access may be restored once all outstanding amounts have been settled. This agreement does not specify a fixed monetary penalty or interest rate for late payments.
+
+7. PRICE CHANGES
+
+The Company may revise subscription prices by providing the Client with at least forty-five (45) days' written notice. Any revised price will apply from the beginning of the next renewal period. If the Client does not agree to the revised price, the Client may choose not to renew the subscription by following the cancellation procedure.
+
+8. CANCELLATION BY THE CLIENT
+
+The Client may request cancellation by sending written notice to the Company's official support email address. Cancellation requests must be submitted at least thirty (30) calendar days before the next renewal date to prevent automatic renewal.
+
+9. REFUND POLICY
+
+Payments are generally non-refundable once the relevant subscription period has started. If the Company terminates the service permanently without providing an alternative, the Client may request a review of the unused subscription period. Any approved refund will be calculated at the Company's discretion.
+
+10. SERVICE AVAILABILITY
+
+The Company aims to maintain platform availability throughout the year. However, temporary interruptions may occur due to maintenance, technical failures, internet connectivity problems, or circumstances outside the Company's reasonable control.
+
+11. CUSTOMER SUPPORT
+
+The Company provides technical support through email from Sunday to Thursday. Standard support requests are normally answered within two business days. Response times may vary during public holidays or periods of unusually high demand.
+
+12. DATA PROTECTION
+
+The Company collects and processes personal information required to operate the platform, manage subscriptions, and provide customer support. The Company states that it will take reasonable technical and organizational measures to protect customer information against unauthorized access, alteration, or disclosure.
+
+13. DATA RETENTION
+
+Customer account information will generally be retained while the subscription remains active. Following account termination, certain records may be retained where necessary for accounting, security, or legal compliance purposes.
+
+14. CONFIDENTIALITY
+
+Both parties agree to protect confidential information received from the other party. Confidential information must not be disclosed to third parties without prior written permission, except where disclosure is required by applicable law.
+
+15. INTELLECTUAL PROPERTY
+
+The Company retains ownership of the platform, software, designs, documentation, and related intellectual property. The Client receives a limited, non-exclusive, non-transferable right to use the platform during the active subscription period.
+
+16. CLIENT RESPONSIBILITIES
+
+The Client is responsible for maintaining the confidentiality of account credentials and ensuring that authorized users comply with the agreement. The Client must not use the platform for unlawful activities or attempt to interfere with its technical operation.
+
+17. LIMITATION OF LIABILITY
+
+To the extent permitted by applicable law, the Company will not be responsible for indirect or consequential losses, including loss of anticipated profits, business opportunities, or data. Nothing in this clause excludes liability that cannot legally be excluded.
+
+18. TERMINATION BY THE COMPANY
+
+The Company may terminate the agreement if the Client commits a material breach and fails to remedy that breach within fourteen (14) calendar days after receiving written notice. The Company may also suspend access where necessary to protect the security of the platform.
+
+19. CHANGES TO THIS AGREEMENT
+
+The Company may update these terms from time to time. Material changes will be communicated to the Client through email or an account notification. Continued use of the platform after the effective date of an update may constitute acceptance of the revised terms, where permitted by applicable law.
+
+20. GOVERNING LAW
+
+This agreement will be governed by the laws of the jurisdiction in which the Company is registered, unless mandatory consumer protection rules require otherwise.
+
+21. CONTACT INFORMATION
+
+Questions, complaints, cancellation requests, and other formal communications should be submitted through the Company's official customer support email address listed in the Client's account.
