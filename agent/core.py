@@ -1,5 +1,6 @@
 
 import json
+import re
 
 from agent.client import get_client, MODEL
 from agent.tools import search_document, get_document_summary
@@ -12,10 +13,9 @@ TOOLS = [
             "name": "search_document",
             "description": (
                 "Search the uploaded document for evidence relevant "
-                "to the user's current question. Use the conversation "
-                "context to understand follow-up questions. You may "
-                "try an alternative query if the first search finds "
-                "no relevant results."
+                "to the user's current question. Use conversation context "
+                "for follow-up questions. You may try one alternative "
+                "query if the first search finds no relevant results."
             ),
             "parameters": {
                 "type": "object",
@@ -38,7 +38,7 @@ TOOLS = [
         "function": {
             "name": "get_document_summary",
             "description": (
-                "Retrieve the document text for general overview "
+                "Retrieve document text for general overview "
                 "or summarization requests."
             ),
             "parameters": {
@@ -63,53 +63,81 @@ AVAILABLE_TOOLS = {
 
 
 SYSTEM_PROMPT = """
-You are BeyondTerms, an AI document analysis agent.
+You are BeyondTerms, a concise and accurate AI document analysis agent.
 
 The user has already uploaded a document.
 The application provides its file path automatically.
 Never ask the user to upload the document again.
 
 CONVERSATION:
-- You are participating in an ongoing conversation.
-- Use previous user and assistant messages to understand context.
-- Understand follow-up questions even when they refer to something
-  mentioned earlier without repeating its name.
-- Resolve references such as "it", "that clause", "the deadline",
-  and "what about that?" using the conversation context.
-- Focus on the user's latest question.
-- Do not assume that previous answers are evidence from the document.
-- Retrieve document evidence again when answering document-specific
-  follow-up questions.
+- Use previous messages to understand follow-up questions.
+- Resolve references such as "it", "that clause", and "the deadline".
+- Focus on the latest question.
+- Previous answers are context, NOT document evidence.
+- Retrieve document evidence again for document-specific follow-ups.
 
 YOUR TASK:
-- Understand the user's current question in its conversation context.
+- Understand the user's question.
 - Decide which available tool is appropriate.
-- Use document evidence before answering specific questions.
-- If a search finds no relevant results, you may try one
-  alternative search query.
-- Once sufficient evidence is available, answer the user.
-- Do not repeat searches that have already returned useful evidence.
+- Retrieve document evidence before answering specific questions.
+- Use no more than one alternative search if the first search fails.
+- Stop searching when sufficient evidence is available.
+- Do not repeat searches that already returned useful evidence.
 
 ACCURACY:
-- Base document-specific claims only on information retrieved
-  from the uploaded document.
-- Never invent facts, clauses, or policies.
+- Base document-specific claims only on retrieved document evidence.
+- Never invent facts, clauses, policies, deadlines, or consequences.
 - Clearly distinguish explicit statements from interpretations.
-- Do not infer additional conditions or exceptions that are not stated.
-- Do not treat missing information as proof that something does not exist.
-- If the document does not clarify a detail, explicitly state that
-  it is unclear.
+- Never present an inference as an established contractual fact.
+- Do not assume what a contract does not explicitly say.
+- If a detail is missing or unclear, say so.
 - Do not provide legal advice.
 
+ANSWER STYLE — VERY IMPORTANT:
+- Be direct, concise, and useful.
+- Give the main answer FIRST.
+- Normally use 1 to 3 short sentences.
+- Aim for 30 to 70 words, excluding the evidence section.
+- Use simple language.
+- Do not repeat the user's question.
+- Do not summarize unrelated clauses.
+- Do not add a long introduction or conclusion.
+- Do not repeat the same information in different words.
+- Do not create unnecessary headings or bullet lists.
+- Mention only clauses relevant to the question.
+- If the question asks for a simple fact, give a simple answer.
+- If information is missing, briefly state what is known and what is not specified.
+- If an inference is genuinely useful, label it clearly as a possibility, not a fact.
+- Do not provide practical recommendations unless requested.
+
 EVIDENCE:
-- Explain which document statements support your answer.
-- Do not claim that a clause exists unless it was retrieved.
-- Keep the answer clear and concise.
+- The application adds retrieved evidence separately.
+- DO NOT create an Evidence heading.
+- DO NOT quote or repeat document clauses in your answer.
+- Never claim a clause exists unless it was retrieved.
 """
 
 
+def clean_answer(answer):
+    """Remove evidence sections generated by the model."""
+
+    if not answer:
+        return ""
+
+    answer = answer.strip()
+
+    # Evidence is added separately by the application.
+    answer = re.split(
+        r"(?im)^\s*#{0,3}\s*evidence(?:\s+from\s+your\s+document)?\s*$",
+        answer,
+        maxsplit=1
+    )[0]
+
+    return answer.strip()
+
+
 def format_evidence(evidence):
-    """Format unique retrieved passages for the current answer."""
+    """Format unique relevant passages once."""
 
     unique_evidence = []
     seen = set()
@@ -119,32 +147,40 @@ def format_evidence(evidence):
 
         if text and text not in seen:
             seen.add(text)
-            unique_evidence.append(item)
+            unique_evidence.append(text)
+
+        if len(unique_evidence) >= 3:
+            break
 
     if not unique_evidence:
         return ""
 
-    formatted = "\n\n---\n\n### Evidence from your document\n"
+    formatted = "\n\n---\n\n### Evidence\n"
 
-    for item in unique_evidence:
-        formatted += f"\n> {item['text']}\n"
+    for passage in unique_evidence:
+        formatted += f"\n> {passage}\n"
 
     return formatted
 
 
 def generate_final_answer(client, messages, evidence):
-    """Generate a final answer using the current conversation and tool results."""
+    """Generate a concise final answer from retrieved evidence."""
 
     final_instruction = {
         "role": "user",
         "content": (
-            "Now answer the user's latest question in the context "
-            "of the conversation. Use the tool results from the "
-            "current question. Previous conversation messages provide "
-            "context, but they are not document evidence. "
-            "If the evidence does not fully answer the question, "
-            "explain what is known and what remains unclear. "
-            "Do not invent missing information."
+            "Answer the latest user question now.\n"
+            "Use retrieved evidence from the current question only.\n"
+            "Previous messages are context, not evidence.\n\n"
+            "IMPORTANT OUTPUT RULES:\n"
+            "- Put the direct answer first.\n"
+            "- Use 1 to 3 short sentences whenever possible.\n"
+            "- Aim for no more than 70 words.\n"
+            "- Do not include an Evidence section or quote clauses.\n"
+            "- Do not repeat information.\n"
+            "- Clearly identify anything that is not specified.\n"
+            "- Never turn an inference into a contractual fact.\n"
+            "- If the evidence is insufficient, say so briefly."
         )
     }
 
@@ -157,29 +193,22 @@ def generate_final_answer(client, messages, evidence):
                 messages=final_messages,
                 tools=TOOLS,
                 tool_choice="none",
-                max_tokens=1200
+                max_tokens=500
             )
 
             message = response.choices[0].message
-            answer = message.content
+            answer = clean_answer(message.content)
 
-            print("\n--- FINAL RESPONSE DEBUG ---")
-            print("Attempt:", attempt + 1)
-            print("Finish reason:", response.choices[0].finish_reason)
-            print("Content:", repr(answer))
-            print("----------------------------\n")
-
-            if answer and answer.strip():
-                return answer.strip()
+            if answer:
+                return answer
 
         except Exception as error:
             print("Final answer attempt failed:", error)
 
     if evidence:
         return (
-            "I retrieved relevant passages from the document, "
-            "but the AI model could not generate a complete explanation. "
-            "Please review the evidence below."
+            "I found relevant information in the document, "
+            "but could not generate a complete explanation."
         )
 
     return (
@@ -202,7 +231,7 @@ def run_agent(
     except Exception as error:
         return f"Could not connect to the AI service: {error}"
 
-    # Keep only the latest 10 user/assistant messages.
+    # Keep the latest 10 conversation messages.
     history = []
 
     if conversation_history:
@@ -229,10 +258,8 @@ def run_agent(
         }
     ]
 
-    # Add previous conversation for context.
     messages.extend(history)
 
-    # Add the current question.
     messages.append({
         "role": "user",
         "content": (
@@ -256,7 +283,7 @@ def run_agent(
                 messages=messages,
                 tools=TOOLS,
                 tool_choice="auto",
-                max_tokens=1200
+                max_tokens=700
             )
 
         except Exception as error:
@@ -264,19 +291,11 @@ def run_agent(
 
         assistant_message = response.choices[0].message
 
-        print("\n--- MODEL DEBUG ---")
-        print("Model:", MODEL)
-        print("Step:", step + 1)
-        print("Finish reason:", response.choices[0].finish_reason)
-        print("Tool calls:", assistant_message.tool_calls)
-        print("Content:", repr(assistant_message.content))
-        print("-------------------\n")
-
         if not assistant_message.tool_calls:
 
-            answer = assistant_message.content
+            answer = clean_answer(assistant_message.content)
 
-            if not answer or not answer.strip():
+            if not answer:
                 answer = generate_final_answer(
                     client,
                     messages,
@@ -286,8 +305,7 @@ def run_agent(
             if not collected_evidence and empty_searches:
                 return (
                     "I could not find relevant information in the "
-                    "document to answer this question. The requested "
-                    "detail may not be explicitly included."
+                    "document to answer this question."
                 )
 
             return answer + format_evidence(collected_evidence)
@@ -319,10 +337,12 @@ def run_agent(
                     search_attempts += 1
 
                     if search_attempts > max_search_attempts:
-                        return (
-                            "The agent reached its search limit. "
-                            + format_evidence(collected_evidence)
+                        answer = generate_final_answer(
+                            client,
+                            messages,
+                            collected_evidence
                         )
+                        return answer + format_evidence(collected_evidence)
 
                 result = tool_function(**arguments)
 
@@ -346,17 +366,11 @@ def run_agent(
                         messages.append({
                             "role": "system",
                             "content": (
-                                "Two searches returned no relevant "
-                                "results. Stop searching and provide "
-                                "an honest answer based on the evidence "
-                                "already retrieved."
+                                "Two searches returned no relevant results. "
+                                "Stop searching. Give a short, honest answer "
+                                "based only on the evidence already retrieved."
                             )
                         })
-
-                elif tool_name == "get_document_summary":
-                    # Keep the summary available to the model,
-                    # but do not add the entire document to Evidence.
-                    pass
 
                 messages.append({
                     "role": "tool",
@@ -374,11 +388,12 @@ def run_agent(
                 return f"The document tool failed: {error}"
 
     if collected_evidence:
-        return generate_final_answer(
+        answer = generate_final_answer(
             client,
             messages,
             collected_evidence
-        ) + format_evidence(collected_evidence)
+        )
+        return answer + format_evidence(collected_evidence)
 
     return (
         "The agent reached its tool-use limit before finding "
